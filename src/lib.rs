@@ -54,7 +54,12 @@ impl Inspector {
         let container_json = docker.inspect_container(container, None).await?;
         self.container_facts = Some(serde_json::to_value(&container_json)?);
         let image_id = self.get_container_fact("Image").unwrap_or_default();
-        let image_json = docker.inspect_image(&image_id).await?;
+        let image_json = docker
+            .inspect_image(
+                &image_id,
+                None::<bollard::query_parameters::InspectImageOptions>,
+            )
+            .await?;
         self.image_facts = Some(serde_json::to_value(&image_json)?);
         Ok(())
     }
